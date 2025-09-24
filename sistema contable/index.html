@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Contable - UNACH</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #28b463;
+            --accent-color: #239b56;
+            --light-color: #eafaf1;
+            --dark-color: #154360;
+            --success-color: #28b463;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--secondary-color);
+        }
+        
+        .unach-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .empresa-table {
+            width: 100%;
+            border: 2px solid #333;
+            margin: 1rem 0;
+        }
+        
+        .empresa-table th {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+        }
+        
+        .empresa-table td {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+        }
+        
+        .debe-col {
+            background-color: #e8f5e8;
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        .haber-col {
+            background-color: #f5e8e8;
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        .total-row {
+            background-color: #2c3e50;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+        }
+        
+        button:hover {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1rem;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .student-info {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .operacion-form {
+            background-color: #f9f9f9;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        .positive {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .factura-preview {
+            border: 2px solid #333;
+            padding: 2rem;
+            margin: 1rem 0;
+            background: white;
+            display: none;
+        }
+        
+        .factura-header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .factura-cliente {
+            margin-bottom: 1rem;
+        }
+        
+        .factura-productos table {
+            width: 100%;
+        }
+        
+        .factura-totales {
+            text-align: right;
+            margin-top: 1rem;
+        }
+        
+        .cuenta-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .cuenta-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .producto-item {
+            border: 1px solid #ddd;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+        
+        .cuenta-id {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+        
+        .pago-options {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .pago-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .pago-option.selected {
+            border-color: var(--secondary-color);
+            background-color: #e8f5e8;
+        }
+        
+        .pago-option input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="unach-header">
+        UNIVERSIDAD AUTÓNOMA DE CHIAPAS<br>
+        FACULTAD DE CONTADURÍA Y ADMINISTRACIÓN, C-1<br>
+        LICENCIATURA EN INGENIERÍA EN DESARROLLO Y TECNOLOGÍAS DE SOFTWARE
+    </div>
+
+    <div class="header">
+        <h1>Sistema Contable Completo</h1>
+        <p>Tarea: S1 ai - Semestre: 6 - Grupo: M</p>
+    </div>
+
+    <div class="container">
+        <!-- Gestión de Cuentas de Activos -->
+        <section class="card">
+            <h2>Gestión de Cuentas de Activos</h2>
+            <div class="operacion-form">
+                <div class="form-group">
+                    <label for="nueva-cuenta-nombre">Nombre de la Cuenta:</label>
+                    <input type="text" id="nueva-cuenta-nombre" placeholder="Ej: Vehículos, Maquinaria, etc.">
+                </div>
+                <div class="form-group">
+                    <label for="nueva-cuenta-saldo">Saldo Inicial:</label>
+                    <input type="number" id="nueva-cuenta-saldo" placeholder="0.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="nueva-cuenta-tipo">Tipo de Activo:</label>
+                    <select id="nueva-cuenta-tipo">
+                        <option value="activo-corriente">Activo Corriente</option>
+                        <option value="activo-fijo">Activo Fijo</option>
+                        <option value="activo-diferido">Activo Diferido</option>
+                    </select>
+                </div>
+                <button onclick="agregarCuentaActivo()">Agregar Cuenta de Activo</button>
+            </div>
+
+            <h3>Cuentas de Activos Registradas</h3>
+            <div id="lista-cuentas-activos">
+                <!-- Cuentas se cargarán aquí -->
+            </div>
+        </section>
+
+        <!-- Formulario para Operaciones -->
+        <section class="card">
+            <h2>Realizar Operación Contable</h2>
+            <div class="operacion-form">
+                <div class="form-group">
+                    <label for="tipo-operacion">Tipo de Operación:</label>
+                    <select id="tipo-operacion">
+                        <option value="compra-contado">Compra de Contado</option>
+                        <option value="compra-credito">Compra a Crédito</option>
+                        <option value="venta-contado">Venta de Contado</option>
+                        <option value="gasto">Gasto Operativo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="descripcion">Descripción:</label>
+                    <input type="text" id="descripcion" placeholder="Ej: Compra de equipo de cómputo">
+                </div>
+                <div class="form-group">
+                    <label for="monto">Monto:</label>
+                    <input type="number" id="monto" placeholder="0.00" step="0.01">
+                </div>
+                
+                <!-- Opciones de Pago para Compras de Contado -->
+                <div id="opciones-pago" style="display: none;">
+                    <label>Forma de Pago:</label>
+                    <div class="pago-options">
+                        <div class="pago-option" onclick="seleccionarPago('caja')">
+                            <input type="radio" name="pago" value="caja" id="pago-caja">
+                            <label for="pago-caja">Pago con Caja</label>
+                        </div>
+                        <div class="pago-option" onclick="seleccionarPago('banco')">
+                            <input type="radio" name="pago" value="banco" id="pago-banco">
+                            <label for="pago-banco">Pago con Banco</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cuenta-afectada">Cuenta Afectada (Activo):</label>
+                    <select id="cuenta-afectada">
+                        <!-- Se llena dinámicamente -->
+                    </select>
+                </div>
+                <button onclick="realizarOperacion()">Registrar Operación</button>
+            </div>
+        </section>
+
+        <!-- Asiento de Apertura (Actualizable) -->
+        <section class="card">
+            <h2>1. Asiento de Apertura - EMPRESA TIDAL</h2>
+            <table class="empresa-table">
+                <thead>
+                    <tr>
+                        <th colspan="2">BALANCE DE APERTURA - Actualizado en Tiempo Real</th>
+                    </tr>
+                </thead>
+                <tbody id="balance-apertura">
+                    <!-- Se actualiza automáticamente -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Compras de Contado (Actualizable) -->
+        <section class="card">
+            <h2>2. Compras de Contado</h2>
+            <table class="empresa-table">
+                <thead>
+                    <tr>
+                        <th colspan="4">REGISTRO DE COMPRAS DE CONTADO</th>
+                    </tr>
+                    <tr>
+                        <th width="40%">Descripción</th>
+                        <th width="20%">Activo</th>
+                        <th width="20%">Debe</th>
+                        <th width="20%">Haber</th>
+                    </tr>
+                </thead>
+                <tbody id="compras-contado">
+                    <!-- Se actualiza automáticamente -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Compras a Crédito (Actualizable) -->
+        <section class="card">
+            <h2>3. Compras a Crédito</h2>
+            <table class="empresa-table">
+                <thead>
+                    <tr>
+                        <th colspan="4">REGISTRO DE COMPRAS A CRÉDITO</th>
+                    </tr>
+                    <tr>
+                        <th width="40%">Descripción</th>
+                        <th width="20%">Activo</th>
+                        <th width="20%">Debe</th>
+                        <th width="20%">Haber</th>
+                    </tr>
+                </thead>
+                <tbody id="compras-credito">
+                    <!-- Se actualiza automáticamente -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Balance General Actualizado -->
+        <section class="card">
+            <h2>Balance General Actualizado</h2>
+            <table class="empresa-table">
+                <thead>
+                    <tr>
+                        <th colspan="3">BALANCE GENERAL - Estado Actual</th>
+                    </tr>
+                </thead>
+                <tbody id="balance-general">
+                    <!-- Se actualiza automáticamente -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Sistema Contable -->
+        <section class="card">
+            <h2>Sistema Contable Automatizado</h2>
+            <div class="tabs">
+                <div class="tab active" data-tab="cuentas">Estado de Cuentas</div>
+                <div class="tab" data-tab="transacciones">Historial de Transacciones</div>
+                <div class="tab" data-tab="activos">Detalle de Activos</div>
+            </div>
+
+            <div id="cuentas" class="tab-content active">
+                <h3>Estado de Cuentas</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cuenta</th>
+                            <th>Saldo Actual</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="estado-cuentas">
+                        <!-- Se actualiza automáticamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="transacciones" class="tab-content">
+                <h3>Historial de Transacciones</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Descripción</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                            <th>Activo</th>
+                            <th>Forma Pago</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historial-transacciones">
+                        <!-- Se actualiza automáticamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="activos" class="tab-content">
+                <h3>Detalle de Todos los Activos</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre del Activo</th>
+                            <th>Saldo Actual</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detalle-activos">
+                        <!-- Se actualiza automáticamente -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Generador de Facturas (AL FINAL) -->
+        <section class="card">
+            <h2>Generador de Facturas</h2>
+            <div class="operacion-form">
+                <div class="form-group">
+                    <label for="factura-tipo">Tipo de Factura:</label>
+                    <select id="factura-tipo">
+                        <option value="venta">Factura de Venta</option>
+                        <option value="compra">Factura de Compra</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="factura-cliente">Cliente/Proveedor:</label>
+                    <input type="text" id="factura-cliente" placeholder="Nombre del cliente o proveedor">
+                </div>
+                <div class="form-group">
+                    <label for="factura-rfc">RFC:</label>
+                    <input type="text" id="factura-rfc" placeholder="RFC del cliente o proveedor">
+                </div>
+                <div class="form-group">
+                    <label for="factura-direccion">Dirección:</label>
+                    <textarea id="factura-direccion" placeholder="Dirección completa"></textarea>
+                </div>
+                
+                <h3>Productos/Servicios</h3>
+                <div id="factura-productos">
+                    <div class="producto-item">
+                        <div class="form-group">
+                            <label>Descripción:</label>
+                            <input type="text" class="producto-desc" placeholder="Descripción del producto">
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad:</label>
+                            <input type="number" class="producto-cantidad" placeholder="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Precio Unitario:</label>
+                            <input type="number" class="producto-precio" placeholder="0.00" step="0.01">
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="btn-danger">Eliminar Producto</button>
+                    </div>
+                </div>
+                
+                <button onclick="agregarProducto()">Agregar Producto</button>
+                <button onclick="generarFactura()">Generar Factura</button>
+                <button onclick="descargarFacturaPDF()" class="btn-warning">Descargar PDF</button>
+            </div>
+
+            <!-- Vista previa de la factura -->
+            <div id="factura-preview" class="factura-preview">
+                <div class="factura-header">
+                    <h2>FACTURA</h2>
+                    <p>EMPRESA TIDAL S.A. DE C.V.</p>
+                    <p>RFC: TID250917XXX</p>
+                </div>
+                
+                <div class="factura-cliente">
+                    <p><strong>Cliente:</strong> <span id="preview-cliente"></span></p>
+                    <p><strong>RFC:</strong> <span id="preview-rfc"></span></p>
+                    <p><strong>Dirección:</strong> <span id="preview-direccion"></span></p>
+                    <p><strong>Fecha:</strong> <span id="preview-fecha"></span></p>
+                </div>
+                
+                <div class="factura-productos">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Descripción</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preview-productos">
+                            <!-- Productos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="factura-totales">
+                    <p><strong>Subtotal: $<span id="preview-subtotal">0.00</span></strong></p>
+                    <p><strong>IVA (16%): $<span id="preview-iva">0.00</span></strong></p>
+                    <p><strong>Total: $<span id="preview-total">0.00</span></strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Información del Estudiante -->
+        <div class="student-info">
+            <h3>Información del Estudiante</h3>
+            <p><strong>Alumno:</strong> Quezada Beltrán Iván Antonio</p>
+            <p><strong>Matrícula:</strong> 100011928</p>
+            <p><strong>Materia:</strong> Contabilidad Y Finanzas</p>
+            <p><strong>Docente:</strong> Nuria González Zúñiga</p>
+            <p><strong>Lugar y fecha:</strong> Tuxtla Gutiérrez, Chiapas - <span id="fecha-actual"></span></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Sistema Contable Completo - Universidad Autónoma de Chiapas © 2025</p>
+    </footer>
+
+    <script>
+        // Base de datos del sistema contable
+        let sistemaContable = {
+            cuentas: {
+                caja: { id: "ACT-001", nombre: "Caja", saldo: 1000000, tipo: "activo", subtipo: "activo-corriente" },
+                banco: { id: "ACT-002", nombre: "Banco", saldo: 10000000, tipo: "activo", subtipo: "activo-corriente" },
+                documentosCobrar: { id: "ACT-003", nombre: "Documentos por Cobrar", saldo: 115000, tipo: "activo", subtipo: "activo-corriente" },
+                terreno: { id: "ACT-004", nombre: "Terreno", saldo: 500000, tipo: "activo", subtipo: "activo-fijo" },
+                edificio: { id: "ACT-005", nombre: "Edificio", saldo: 150000, tipo: "activo", subtipo: "activo-fijo" },
+                mobiliario: { id: "ACT-006", nombre: "Mobiliario y Equipo", saldo: 160000, tipo: "activo", subtipo: "activo-fijo" },
+                equipoComputo: { id: "ACT-007", nombre: "Equipo de Cómputo", saldo: 850000, tipo: "activo", subtipo: "activo-fijo" },
+                papelería: { id: "ACT-008", nombre: "Papelería y Útiles", saldo: 15000, tipo: "activo", subtipo: "activo-corriente" },
+                equipoTransporte: { id: "ACT-009", nombre: "Equipo de Transporte", saldo: 300000, tipo: "activo", subtipo: "activo-fijo" },
+                gastosInstalacion: { id: "ACT-010", nombre: "Gastos de Instalación", saldo: 350000, tipo: "activo", subtipo: "activo-diferido" },
+                
+                proveedores: { id: "PAS-001", nombre: "Proveedores", saldo: 450000, tipo: "pasivo" },
+                documentosPagar: { id: "PAS-002", nombre: "Documentos por Pagar", saldo: 300000, tipo: "pasivo" },
+                acreedores: { id: "PAS-003", nombre: "Acreedores Diversos", saldo: 200000, tipo: "pasivo" },
+                
+                capital: { id: "CAP-001", nombre: "Capital Social", saldo: 5915000, tipo: "capital" },
+                
+                ventas: { id: "ING-001", nombre: "Ventas", saldo: 0, tipo: "ingreso" },
+                gastosOperativos: { id: "GAS-001", nombre: "Gastos Operativos", saldo: 0, tipo: "gasto" }
+            },
+            
+            // Cuentas personalizadas de activos
+            cuentasPersonalizadas: [],
+            
+            transacciones: [],
+            comprasContado: [],
+            comprasCredito: [],
+            
+            // Datos de facturación
+            facturaActual: null,
+            
+            // Forma de pago seleccionada
+            formaPago: 'caja'
+        };
+
+        // Contador para IDs de activos personalizados
+        let contadorActivos = 11;
+
+        // Función para seleccionar forma de pago
+        function seleccionarPago(tipo) {
+            sistemaContable.formaPago = tipo;
+            document.querySelectorAll('.pago-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // Mostrar/ocultar opciones de pago según tipo de operación
+        document.getElementById('tipo-operacion').addEventListener('change', function() {
+            const opcionesPago = document.getElementById('opciones-pago');
+            if (this.value === 'compra-contado') {
+                opcionesPago.style.display = 'block';
+                // Seleccionar caja por defecto
+                seleccionarPago('caja');
+                document.querySelector('.pago-option').classList.add('selected');
+            } else {
+                opcionesPago.style.display = 'none';
+            }
+        });
+
+        // Función para agregar cuentas de activos personalizadas
+        function agregarCuentaActivo() {
+            const nombre = document.getElementById('nueva-cuenta-nombre').value;
+            const saldo = parseFloat(document.getElementById('nueva-cuenta-saldo').value);
+            const tipo = document.getElementById('nueva-cuenta-tipo').value;
+
+            if (!nombre || isNaN(saldo) || saldo < 0) {
+                alert('Por favor complete todos los campos correctamente');
+                return;
+            }
+
+            const nuevaCuenta = {
+                id: 'ACT-' + (100 + contadorActivos).toString().padStart(3, '0'),
+                nombre: nombre,
+                saldo: saldo,
+                tipo: "activo",
+                subtipo: tipo,
+                personalizada: true
+            };
+
+            sistemaContable.cuentasPersonalizadas.push(nuevaCuenta);
+            contadorActivos++;
+            
+            // Actualizar selector de cuentas
+            actualizarSelectorCuentas();
+            
+            // Actualizar lista de cuentas
+            actualizarListaCuentasActivos();
+            
+            // Actualizar todas las vistas
+            actualizarVistas();
+            
+            // Limpiar formulario
+            document.getElementById('nueva-cuenta-nombre').value = '';
+            document.getElementById('nueva-cuenta-saldo').value = '';
+            
+            alert('Cuenta de activo agregada exitosamente con ID: ' + nuevaCuenta.id);
+        }
+
+        // Actualizar lista de cuentas de activos
+        function actualizarListaCuentasActivos() {
+            const contenedor = document.getElementById('lista-cuentas-activos');
+            contenedor.innerHTML = '';
+            
+            if (sistemaContable.cuentasPersonalizadas.length === 0) {
+                contenedor.innerHTML = '<p>No hay cuentas de activos personalizadas registradas.</p>';
+                return;
+            }
+            
+            sistemaContable.cuentasPersonalizadas.forEach(cuenta => {
+                const div = document.createElement('div');
+                div.className = 'cuenta-item';
+                div.innerHTML = `
+                    <div>
+                        <span class="cuenta-id">${cuenta.id}</span>
+                        <strong>${cuenta.nombre}</strong>
+                        <small>(${cuenta.subtipo.replace('activo-', '').toUpperCase()})</small>
+                    </div>
+                    <div class="positive">${formatoMoneda(cuenta.saldo)}</div>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+
+        // Actualizar selector de cuentas para operaciones
+        function actualizarSelectorCuentas() {
+            const selector = document.getElementById('cuenta-afectada');
+            selector.innerHTML = '';
+            
+            // Cuentas predefinidas de activo
+            Object.keys(sistemaContable.cuentas).forEach(key => {
+                if (sistemaContable.cuentas[key].tipo === 'activo') {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = `${sistemaContable.cuentas[key].id} - ${sistemaContable.cuentas[key].nombre}`;
+                    selector.appendChild(option);
+                }
+            });
+            
+            // Cuentas personalizadas
+            sistemaContable.cuentasPersonalizadas.forEach(cuenta => {
+                const option = document.createElement('option');
+                option.value = cuenta.id;
+                option.textContent = `${cuenta.id} - ${cuenta.nombre} (Personalizada)`;
+                selector.appendChild(option);
+            });
+        }
+
+        // Función para realizar operaciones contables
+        function realizarOperacion() {
+            const tipo = document.getElementById('tipo-operacion').value;
+            const descripcion = document.getElementById('descripcion').value;
+            const monto = parseFloat(document.getElementById('monto').value);
+            const cuentaId = document.getElementById('cuenta-afectada').value;
+
+            if (!descripcion || isNaN(monto) || monto <= 0) {
+                alert('Por favor complete todos los campos correctamente');
+                return;
+            }
+
+            const transaccion = {
+                id: Date.now(),
+                fecha: new Date().toLocaleDateString(),
+                tipo: tipo,
+                descripcion: descripcion,
+                monto: monto,
+                cuenta: cuentaId,
+                formaPago: tipo === 'compra-contado' ? sistemaContable.formaPago : 'N/A'
+            };
+
+            // Aplicar la transacción al sistema
+            aplicarTransaccion(transaccion);
+            
+            // Limpiar formulario
+            document.getElementById('descripcion').value = '';
+            document.getElementById('monto').value = '';
+            
+            // Actualizar todas las vistas
+            actualizarVistas();
+            
+            alert('Operación registrada exitosamente');
+        }
+
+        // Función para aplicar transacciones al sistema
+        function aplicarTransaccion(transaccion) {
+            sistemaContable.transacciones.push(transaccion);
+            
+            // Determinar la cuenta afectada
+            let cuentaAfectada;
+            if (transaccion.cuenta.startsWith('ACT-')) {
+                // Es una cuenta personalizada o predefinida por ID
+                cuentaAfectada = sistemaContable.cuentasPersonalizadas.find(c => c.id === transaccion.cuenta) ||
+                                Object.values(sistemaContable.cuentas).find(c => c.id === transaccion.cuenta);
+            } else {
+                // Es una cuenta predefinida por clave
+                cuentaAfectada = sistemaContable.cuentas[transaccion.cuenta];
+            }
+            
+            switch(transaccion.tipo) {
+                case 'compra-contado':
+                    // Disminuye caja o banco, aumenta activo
+                    if (transaccion.formaPago === 'banco') {
+                        sistemaContable.cuentas.banco.saldo -= transaccion.monto;
+                    } else {
+                        sistemaContable.cuentas.caja.saldo -= transaccion.monto;
+                    }
+                    
+                    if (cuentaAfectada.personalizada) {
+                        cuentaAfectada.saldo += transaccion.monto;
+                    } else {
+                        // Buscar la cuenta por ID en las predefinidas
+                        const clave = Object.keys(sistemaContable.cuentas).find(key => 
+                            sistemaContable.cuentas[key].id === cuentaAfectada.id);
+                        sistemaContable.cuentas[clave].saldo += transaccion.monto;
+                    }
+                    sistemaContable.comprasContado.push(transaccion);
+                    break;
+                    
+                case 'compra-credito':
+                    // Aumenta activo, aumenta pasivo (proveedores)
+                    if (cuentaAfectada.personalizada) {
+                        cuentaAfectada.saldo += transaccion.monto;
+                    } else {
+                        const clave = Object.keys(sistemaContable.cuentas).find(key => 
+                            sistemaContable.cuentas[key].id === cuentaAfectada.id);
+                        sistemaContable.cuentas[clave].saldo += transaccion.monto;
+                    }
+                    sistemaContable.cuentas.proveedores.saldo += transaccion.monto;
+                    sistemaContable.comprasCredito.push(transaccion);
+                    break;
+                    
+                case 'venta-contado':
+                    // Aumenta caja, aumenta ingresos
+                    sistemaContable.cuentas.caja.saldo += transaccion.monto;
+                    sistemaContable.cuentas.ventas.saldo += transaccion.monto;
+                    break;
+                    
+                case 'gasto':
+                    // Disminuye caja, aumenta gastos
+                    sistemaContable.cuentas.caja.saldo -= transaccion.monto;
+                    sistemaContable.cuentas.gastosOperativos.saldo += transaccion.monto;
+                    break;
+            }
+        }
+
+        // Función para formatear moneda
+        function formatoMoneda(monto) {
+            return '$' + monto.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // Función para obtener nombre de activo por ID
+        function obtenerNombreActivo(id) {
+            // Buscar en cuentas personalizadas
+            const cuentaPersonalizada = sistemaContable.cuentasPersonalizadas.find(c => c.id === id);
+            if (cuentaPersonalizada) return cuentaPersonalizada.nombre;
+            
+            // Buscar en cuentas predefinidas
+            const cuentaPredefinida = Object.values(sistemaContable.cuentas).find(c => c.id === id);
+            if (cuentaPredefinida) return cuentaPredefinida.nombre;
+            
+            return 'Activo no encontrado';
+        }
+
+        // Función para agregar productos a factura
+        function agregarProducto() {
+            const contenedor = document.getElementById('factura-productos');
+            const nuevoProducto = document.createElement('div');
+            nuevoProducto.className = 'producto-item';
+            nuevoProducto.innerHTML = `
+                <div class="form-group">
+                    <label>Descripción:</label>
+                    <input type="text" class="producto-desc" placeholder="Descripción del producto">
+                </div>
+                <div class="form-group">
+                    <label>Cantidad:</label>
+                    <input type="number" class="producto-cantidad" placeholder="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Precio Unitario:</label>
+                    <input type="number" class="producto-precio" placeholder="0.00" step="0.01">
+                </div>
+                <button onclick="this.parentElement.remove()" class="btn-danger">Eliminar Producto</button>
+            `;
+            contenedor.appendChild(nuevoProducto);
+        }
+
+        // Función para generar factura
+        function generarFactura() {
+            const tipo = document.getElementById('factura-tipo').value;
+            const cliente = document.getElementById('factura-cliente').value;
+            const rfc = document.getElementById('factura-rfc').value;
+            const direccion = document.getElementById('factura-direccion').value;
+            
+            // Obtener productos
+            const productos = [];
+            let subtotal = 0;
+            
+            document.querySelectorAll('.producto-item').forEach(item => {
+                const desc = item.querySelector('.producto-desc').value;
+                const cantidad = parseFloat(item.querySelector('.producto-cantidad').value) || 0;
+                const precio = parseFloat(item.querySelector('.producto-precio').value) || 0;
+                const total = cantidad * precio;
+                
+                if (desc && cantidad > 0 && precio > 0) {
+                    productos.push({ desc, cantidad, precio, total });
+                    subtotal += total;
+                }
+            });
+            
+            if (!cliente || productos.length === 0) {
+                alert('Complete los datos del cliente y agregue al menos un producto');
+                return;
+            }
+            
+            const iva = subtotal * 0.16;
+            const total = subtotal + iva;
+            
+            // Guardar factura actual
+            sistemaContable.facturaActual = {
+                tipo,
+                cliente,
+                rfc,
+                direccion,
+                productos,
+                subtotal,
+                iva,
+                total,
+                fecha: new Date().toLocaleDateString()
+            };
+            
+            // Mostrar vista previa
+            document.getElementById('preview-cliente').textContent = cliente;
+            document.getElementById('preview-rfc').textContent = rfc;
+            document.getElementById('preview-direccion').textContent = direccion;
+            document.getElementById('preview-fecha').textContent = sistemaContable.facturaActual.fecha;
+            
+            // Actualizar productos en vista previa
+            const previewProductos = document.getElementById('preview-productos');
+            previewProductos.innerHTML = productos.map(p => `
+                <tr>
+                    <td>${p.desc}</td>
+                    <td>${p.cantidad}</td>
+                    <td>${formatoMoneda(p.precio)}</td>
+                    <td>${formatoMoneda(p.total)}</td>
+                </tr>
+            `).join('');
+            
+            // Actualizar totales
+            document.getElementById('preview-subtotal').textContent = subtotal.toFixed(2);
+            document.getElementById('preview-iva').textContent = iva.toFixed(2);
+            document.getElementById('preview-total').textContent = total.toFixed(2);
+            
+            // Mostrar vista previa
+            document.getElementById('factura-preview').style.display = 'block';
+            
+            alert('Factura generada correctamente. Puede descargar el PDF.');
+        }
+
+        // Función para descargar factura en PDF
+        function descargarFacturaPDF() {
+            if (!sistemaContable.facturaActual) {
+                alert('Primero genere una factura');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Encabezado
+            doc.setFontSize(20);
+            doc.text('FACTURA', 105, 20, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text('EMPRESA TIDAL S.A. DE C.V.', 105, 30, { align: 'center' });
+            doc.text('RFC: TID250917XXX', 105, 36, { align: 'center' });
+            
+            // Información del cliente
+            doc.text(`Cliente: ${sistemaContable.facturaActual.cliente}`, 20, 50);
+            doc.text(`RFC: ${sistemaContable.facturaActual.rfc}`, 20, 58);
+            doc.text(`Dirección: ${sistemaContable.facturaActual.direccion}`, 20, 66);
+            doc.text(`Fecha: ${sistemaContable.facturaActual.fecha}`, 20, 74);
+            
+            // Tabla de productos
+            let y = 90;
+            doc.text('Descripción', 20, y);
+            doc.text('Cantidad', 100, y);
+            doc.text('Precio', 130, y);
+            doc.text('Total', 160, y);
+            
+            y += 6;
+            doc.line(20, y, 190, y);
+            
+            sistemaContable.facturaActual.productos.forEach(producto => {
+                y += 10;
+                doc.text(producto.desc.substring(0, 30), 20, y);
+                doc.text(producto.cantidad.toString(), 100, y);
+                doc.text(formatoMoneda(producto.precio), 130, y);
+                doc.text(formatoMoneda(producto.total), 160, y);
+            });
+            
+            // Totales
+            y += 20;
+            doc.text(`Subtotal: ${formatoMoneda(sistemaContable.facturaActual.subtotal)}`, 130, y);
+            y += 8;
+            doc.text(`IVA (16%): ${formatoMoneda(sistemaContable.facturaActual.iva)}`, 130, y);
+            y += 8;
+            doc.setFontSize(14);
+            doc.text(`TOTAL: ${formatoMoneda(sistemaContable.facturaActual.total)}`, 130, y);
+            
+            // Guardar PDF
+            doc.save(`Factura_${sistemaContable.facturaActual.cliente}_${sistemaContable.facturaActual.fecha.replace(/\//g, '-')}.pdf`);
+        }
+
+        // Actualizar Balance de Apertura (incluye cuentas personalizadas)
+        function actualizarBalanceApertura() {
+            const tabla = document.getElementById('balance-apertura');
+            
+            // Obtener todos los activos
+            const activosPredefinidos = Object.values(sistemaContable.cuentas)
+                .filter(cuenta => cuenta.tipo === 'activo');
+            const todosLosActivos = [...activosPredefinidos, ...sistemaContable.cuentasPersonalizadas];
+            
+            const totalActivo = todosLosActivos.reduce((sum, cuenta) => sum + cuenta.saldo, 0);
+            const totalPasivo = Object.values(sistemaContable.cuentas)
+                .filter(cuenta => cuenta.tipo === 'pasivo')
+                .reduce((sum, cuenta) => sum + cuenta.saldo, 0);
+            const totalCapital = sistemaContable.cuentas.capital.saldo;
+
+            // Generar filas de activos
+            let filasActivos = todosLosActivos.map(cuenta => 
+                `${cuenta.id} - ${cuenta.nombre}<br>`
+            ).join('');
+            
+            let montosActivos = todosLosActivos.map(cuenta => 
+                `${formatoMoneda(cuenta.saldo)}<br>`
+            ).join('');
+
+            tabla.innerHTML = `
+                <tr>
+                    <td width="70%">
+                        <strong>ACTIVO</strong><br>
+                        ${filasActivos}
+                    </td>
+                    <td width="30%" class="debe-col">
+                        <strong>DEBE</strong><br>
+                        ${montosActivos}
+                    </td>
+                </tr>
+                <tr class="total-row">
+                    <td><strong>TOTAL ACTIVO</strong></td>
+                    <td><strong>${formatoMoneda(totalActivo)}</strong></td>
+                </tr>
+                <tr>
+                    <td>
+                        <strong>PASIVO Y CAPITAL</strong><br>
+                        ${Object.values(sistemaContable.cuentas)
+                            .filter(cuenta => cuenta.tipo === 'pasivo')
+                            .map(cuenta => `${cuenta.id} - ${cuenta.nombre}<br>`)
+                            .join('')}
+                        <strong>${sistemaContable.cuentas.capital.id} - CAPITAL SOCIAL</strong><br>
+                    </td>
+                    <td class="haber-col">
+                        <strong>HABER</strong><br>
+                        ${Object.values(sistemaContable.cuentas)
+                            .filter(cuenta => cuenta.tipo === 'pasivo')
+                            .map(cuenta => `${formatoMoneda(cuenta.saldo)}<br>`)
+                            .join('')}
+                        ${formatoMoneda(totalCapital)}<br>
+                    </td>
+                </tr>
+                <tr class="total-row">
+                    <td><strong>TOTAL PASIVO + CAPITAL</strong></td>
+                    <td><strong>${formatoMoneda(totalPasivo + totalCapital)}</strong></td>
+                </tr>
+            `;
+        }
+
+        // Actualizar Compras de Contado
+        function actualizarComprasContado() {
+            const tabla = document.getElementById('compras-contado');
+            const total = sistemaContable.comprasContado.reduce((sum, compra) => sum + compra.monto, 0);
+            
+            let contenido = sistemaContable.comprasContado.map(compra => {
+                const nombreActivo = obtenerNombreActivo(compra.cuenta);
+                const formaPago = compra.formaPago === 'banco' ? 'Banco' : 'Caja';
+                
+                return `
+                    <tr>
+                        <td>${compra.descripcion}</td>
+                        <td>${compra.cuenta} - ${nombreActivo}</td>
+                        <td class="debe-col">${formatoMoneda(compra.monto)}</td>
+                        <td class="haber-col">${formaPago}: ${formatoMoneda(compra.monto)}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            contenido += `
+                <tr class="total-row">
+                    <td colspan="2"><strong>TOTAL COMPRAS DE CONTADO</strong></td>
+                    <td><strong>${formatoMoneda(total)}</strong></td>
+                    <td><strong>${formatoMoneda(total)}</strong></td>
+                </tr>
+            `;
+            
+            tabla.innerHTML = contenido;
+        }
+
+        // Actualizar Compras a Crédito
+        function actualizarComprasCredito() {
+            const tabla = document.getElementById('compras-credito');
+            const total = sistemaContable.comprasCredito.reduce((sum, compra) => sum + compra.monto, 0);
+            
+            let contenido = sistemaContable.comprasCredito.map(compra => {
+                const nombreActivo = obtenerNombreActivo(compra.cuenta);
+                
+                return `
+                    <tr>
+                        <td>${compra.descripcion}</td>
+                        <td>${compra.cuenta} - ${nombreActivo}</td>
+                        <td class="debe-col">${formatoMoneda(compra.monto)}</td>
+                        <td class="haber-col">-</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            contenido += `
+                <tr>
+                    <td colspan="2"><strong>CUENTAS POR PAGAR</strong></td>
+                    <td></td>
+                    <td class="haber-col">${formatoMoneda(total)}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="2"><strong>TOTAL COMPRAS A CRÉDITO</strong></td>
+                    <td><strong>${formatoMoneda(total)}</strong></td>
+                    <td><strong>${formatoMoneda(total)}</strong></td>
+                </tr>
+            `;
+            
+            tabla.innerHTML = contenido;
+        }
+
+        // Actualizar Balance General
+        function actualizarBalanceGeneral() {
+            const tabla = document.getElementById('balance-general');
+            
+            const todosLosActivos = [
+                ...Object.values(sistemaContable.cuentas).filter(c => c.tipo === 'activo'),
+                ...sistemaContable.cuentasPersonalizadas
+            ];
+            
+            const totalActivo = todosLosActivos.reduce((sum, cuenta) => sum + cuenta.saldo, 0);
+            const totalPasivo = Object.values(sistemaContable.cuentas)
+                .filter(cuenta => cuenta.tipo === 'pasivo')
+                .reduce((sum, cuenta) => sum + cuenta.saldo, 0);
+            const totalCapital = sistemaContable.cuentas.capital.saldo;
+
+            // Detalle de activos
+            let detalleActivos = todosLosActivos.map(cuenta => `
+                <tr>
+                    <td>${cuenta.id}</td>
+                    <td>${cuenta.nombre}</td>
+                    <td class="positive">${formatoMoneda(cuenta.saldo)}</td>
+                </tr>
+            `).join('');
+
+            tabla.innerHTML = `
+                <tr class="total-row">
+                    <td colspan="3"><strong>DETALLE DE ACTIVOS</strong></td>
+                </tr>
+                ${detalleActivos}
+                <tr class="total-row">
+                    <td colspan="2"><strong>TOTAL ACTIVO</strong></td>
+                    <td><strong>${formatoMoneda(totalActivo)}</strong></td>
+                </tr>
+                <tr>
+                    <td colspan="2"><strong>PASIVO TOTAL</strong></td>
+                    <td class="negative"><strong>${formatoMoneda(totalPasivo)}</strong></td>
+                </tr>
+                <tr>
+                    <td colspan="2"><strong>CAPITAL SOCIAL</strong></td>
+                    <td class="positive"><strong>${formatoMoneda(totalCapital)}</strong></td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="2"><strong>TOTAL PASIVO + CAPITAL</strong></td>
+                    <td><strong>${formatoMoneda(totalPasivo + totalCapital)}</strong></td>
+                </tr>
+            `;
+        }
+
+        // Actualizar Estado de Cuentas
+        function actualizarEstadoCuentas() {
+            const tabla = document.getElementById('estado-cuentas');
+            let contenido = '';
+            
+            // Cuentas predefinidas
+            Object.values(sistemaContable.cuentas).forEach(cuenta => {
+                contenido += `
+                    <tr>
+                        <td>${cuenta.id}</td>
+                        <td>${cuenta.nombre}</td>
+                        <td class="${cuenta.saldo >= 0 ? 'positive' : 'negative'}">${formatoMoneda(cuenta.saldo)}</td>
+                        <td>${cuenta.tipo}</td>
+                    </tr>
+                `;
+            });
+            
+            // Cuentas personalizadas
+            sistemaContable.cuentasPersonalizadas.forEach(cuenta => {
+                contenido += `
+                    <tr>
+                        <td>${cuenta.id}</td>
+                        <td>${cuenta.nombre} (Personalizada)</td>
+                        <td class="positive">${formatoMoneda(cuenta.saldo)}</td>
+                        <td>${cuenta.tipo}</td>
+                    </tr>
+                `;
+            });
+            
+            tabla.innerHTML = contenido;
+        }
+
+        // Actualizar Historial de Transacciones
+        function actualizarHistorialTransacciones() {
+            const tabla = document.getElementById('historial-transacciones');
+            tabla.innerHTML = sistemaContable.transacciones.map(trans => {
+                const nombreActivo = obtenerNombreActivo(trans.cuenta);
+                const formaPago = trans.formaPago !== 'N/A' ? 
+                    (trans.formaPago === 'banco' ? 'Banco' : 'Caja') : 'N/A';
+                
+                return `
+                    <tr>
+                        <td>${trans.fecha}</td>
+                        <td>${trans.descripcion}</td>
+                        <td>${trans.tipo.replace(/-/g, ' ')}</td>
+                        <td>${formatoMoneda(trans.monto)}</td>
+                        <td>${trans.cuenta} - ${nombreActivo}</td>
+                        <td>${formaPago}</td>
+                    </tr>
+                `;
+            }).reverse().join('');
+        }
+
+        // Actualizar Detalle de Activos
+        function actualizarDetalleActivos() {
+            const tabla = document.getElementById('detalle-activos');
+            const todosLosActivos = [
+                ...Object.values(sistemaContable.cuentas).filter(c => c.tipo === 'activo'),
+                ...sistemaContable.cuentasPersonalizadas
+            ];
+            
+            tabla.innerHTML = todosLosActivos.map(cuenta => `
+                <tr>
+                    <td>${cuenta.id}</td>
+                    <td>${cuenta.nombre}${cuenta.personalizada ? ' (Personalizada)' : ''}</td>
+                    <td class="positive">${formatoMoneda(cuenta.saldo)}</td>
+                    <td>${cuenta.subtipo.replace('activo-', '').toUpperCase()}</td>
+                    <td>${cuenta.saldo > 0 ? 'Activo' : 'Inactivo'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Actualizar todas las vistas
+        function actualizarVistas() {
+            actualizarBalanceApertura();
+            actualizarComprasContado();
+            actualizarComprasCredito();
+            actualizarBalanceGeneral();
+            actualizarEstadoCuentas();
+            actualizarHistorialTransacciones();
+            actualizarDetalleActivos();
+        }
+
+        // Funcionalidad de pestañas
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Inicializar sistema
+        window.addEventListener('load', () => {
+            // Establecer fecha actual
+            document.getElementById('fecha-actual').textContent = new Date().toLocaleDateString();
+            
+            // Actualizar selector de cuentas
+            actualizarSelectorCuentas();
+            
+            // Actualizar lista de cuentas
+            actualizarListaCuentasActivos();
+            
+            // Actualizar todas las vistas
+            actualizarVistas();
+        });
+    </script>
+</body>
+</html>
